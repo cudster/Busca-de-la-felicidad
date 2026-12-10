@@ -192,19 +192,17 @@ def build_caption(post: dict) -> str:
 # Modos de la CLI
 # ---------------------------------------------------------------------------
 
-def cmd_check(env) -> None:
+def cmd_check(ig_id: str, token: str) -> None:
     """Crea un contenedor de imagen de prueba SIN publicar (validación segura)."""
-    ig_id, token = env["IG_USER_ID"], env["META_PAGE_TOKEN"]
     print("→ Validando credenciales creando un contenedor de prueba (no publica)…")
     container = create_image_container(ig_id, token, TEST_IMAGE_URL, TEST_CAPTION)
     print(f"   ✓ Contenedor creado: {container}")
     print("   ✓ Token, IG_USER_ID y descarga de imagen OK. Nada se publicó en el feed.")
 
 
-def cmd_post_test(env) -> None:
+def cmd_post_test(ig_id: str, token: str, brand: str) -> None:
     """Publica un post de prueba REAL en la cuenta."""
-    ig_id, token = env["IG_USER_ID"], env["META_PAGE_TOKEN"]
-    print("→ Publicando post de prueba REAL en @epic.plane…")
+    print(f"→ Publicando post de prueba REAL en {brand}…")
     media_id = publish_post(ig_id, token, "image", TEST_CAPTION, media_url=TEST_IMAGE_URL)
     print(f"   ✓ Publicado. Media ID: {media_id}")
     print("   Puedes borrarlo desde la app de Instagram cuando quieras.")
@@ -302,6 +300,10 @@ def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
     import sheets
     ig_id = ig_id or env.get("IG_USER_ID")
     token = token or env.get("META_PAGE_TOKEN")
+    if not sheet_id:
+        # Sin esto, sheets.py cae al SHEET_ID de Epic.Plane y publicaría los
+        # posts de otro cliente en esta cuenta.
+        raise RuntimeError("Falta el ID de la hoja de este cliente; no publico nada.")
     rows = sheets.read_approved_posts(sheet_id)
     now = dt.datetime.now(dt.timezone.utc)
     if only_post:
@@ -395,6 +397,10 @@ def main() -> None:
     ig_id = env.get(client["ig_env"])
     token = env.get(client["token_env"])
     sheet_id = env.get(client["sheet_env"])
+    if args.sheet and not sheet_id:
+        sys.exit(f"Falta {client['sheet_env']} para el cliente '{args.client}'. Configúralo en .env/Secrets.")
+    if args.run and args.client != "epic-plane":
+        sys.exit("--run lee calendar/*.json, que es solo de Epic.Plane. Para otros clientes usa --sheet.")
     for name, val in ((client["ig_env"], ig_id), (client["token_env"], token)):
         if not val:
             sys.exit(f"Falta {name} para el cliente '{args.client}'. Configúralo en .env/Secrets.")
@@ -402,9 +408,9 @@ def main() -> None:
 
     try:
         if args.check:
-            cmd_check(env)
+            cmd_check(ig_id, token)
         elif args.post_test:
-            cmd_post_test(env)
+            cmd_post_test(ig_id, token, client["brand"])
         elif args.sheet:
             cmd_run_sheet(env, args.dry_run, args.post, ig_id, token, sheet_id, client["language"])
         elif args.run:

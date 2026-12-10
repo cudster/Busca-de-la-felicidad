@@ -33,3 +33,32 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
         run: python publish.py --sheet
+
+  # Rossacuore (@rossacuore_chile): job aparte para que una falla en una cuenta
+  # no frene a la otra. Misma hora (09:00 Chile), que también calza con su
+  # audiencia chilena. Si faltan sus Secrets se salta sin fallar, para no dejar
+  # el workflow en rojo mientras se termina el acceso de Meta.
+  publish-rossacuore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install gspread google-auth
+
+      - name: Publicar posts aprobados y vencidos de Rossacuore
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          ROSSACUORE_SHEET_ID: ${{ secrets.ROSSACUORE_SHEET_ID }}
+          ROSSACUORE_IG_USER_ID: ${{ secrets.ROSSACUORE_IG_USER_ID }}
+          ROSSACUORE_TOKEN: ${{ secrets.ROSSACUORE_TOKEN }}
+        run: |
+          if [ -z "$ROSSACUORE_SHEET_ID" ] || [ -z "$ROSSACUORE_IG_USER_ID" ] || [ -z "$ROSSACUORE_TOKEN" ]; then
+            echo "::notice::Faltan Secrets de Rossacuore; no se publica nada."
+            exit 0
+          fi
+          python publish.py --client rossacuore --sheet
