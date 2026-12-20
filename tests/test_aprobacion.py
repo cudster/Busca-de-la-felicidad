@@ -179,3 +179,27 @@ def test_carrusel_revisa_todas_las_imagenes(monkeypatch):
     publish.cmd_run_sheet({}, True, None, "IG", "TOK", "SHEET", "en",
                           slug="epic-plane", approval_mode="veto")
     assert vistos == ["https://a/1.jpg", "https://a/2.jpg", "https://a/3.jpg"]
+
+
+def test_aviso_cuenta_sin_posts_no_dice_varios_dias():
+    import aviso_nocturno
+    asunto, cuerpo = aviso_nocturno.armar([], 0, "SHEET", "veto", None, NOW)
+    assert "aún no ha publicado" in asunto and "varios" not in asunto
+    assert "varios" not in cuerpo and "ningún post publicado" in cuerpo
+    asunto2, _ = aviso_nocturno.armar([], 0, "SHEET", "veto", NOW - dt.timedelta(days=4), NOW)
+    assert asunto2 == "⚠️ Epic.Plane lleva 4 días sin publicar"
+
+
+def test_asset_vivo_solo_descarta_si_el_archivo_no_existe(monkeypatch):
+    import io, urllib.error, urllib.request
+    import publish
+
+    def responde(code):
+        def _open(req, timeout=0):
+            raise urllib.error.HTTPError(req.full_url, code, "x", {}, io.BytesIO())
+        return _open
+
+    for code, vivo in [(403, False), (404, False), (410, False),
+                       (405, True), (500, True), (503, True)]:
+        monkeypatch.setattr(urllib.request, "urlopen", responde(code))
+        assert publish.asset_vivo("https://cdn.example/x.mp4") is vivo, code

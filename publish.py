@@ -269,8 +269,13 @@ def asset_vivo(url: str, timeout: int = 25) -> bool:
               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
         req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": ua})
         return 200 <= urllib.request.urlopen(req, timeout=timeout).status < 400
-    except urllib.error.HTTPError:
-        return False
+    except urllib.error.HTTPError as e:
+        # Solo 403/404/410 confirman que el archivo no está. Un 405 (el CDN no
+        # acepta HEAD) o un 5xx pasajero no dicen nada del archivo: se intenta.
+        if e.code in (403, 404, 410):
+            return False
+        print(f"   (no pude verificar el media: HTTP {e.code}; lo intento igual)")
+        return True
     except Exception as e:
         # Ante la duda (red caída, HEAD no soportado) se intenta igual, pero
         # se DICE. Un except mudo aquí volvería a esconder el problema.
