@@ -115,7 +115,7 @@ AIRCRAFT_WIKI = {
     "mriya": "Antonov An-225", "737": "Boeing 737 airline", "md-11": "McDonnell Douglas MD-11",
     "a320": "Airbus A320 airline", "a321": "Airbus A321 airline",
     "embraer": "Embraer E-Jet airline", "atr 72": "ATR 72 airline",
-    "comet": "de Havilland Comet",
+    "havilland comet": "de Havilland Comet",
 }
 
 

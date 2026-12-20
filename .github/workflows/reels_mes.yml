@@ -20,7 +20,15 @@ permissions:
 jobs:
   reels:
     runs-on: ubuntu-latest
+    env:
+      # El mes entra como dato, nunca pegado dentro de un comando.
+      MONTH: ${{ inputs.month }}
     steps:
+      - name: Validar el mes
+        run: |
+          if ! [[ "$MONTH" =~ ^[0-9]{4}-[0-9]{2}$ ]]; then
+            echo "::error::El mes debe ser YYYY-MM (ej. 2026-12)"; exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -33,25 +41,29 @@ jobs:
         env:
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
-        run: python generate_content.py --month "${{ inputs.month }}" --to-sheet
+        run: python generate_content.py --month "$MONTH" --to-sheet
       - name: Armar los reels
         env:
           GITHUB_REPO: ${{ github.repository }}
           GITHUB_BRANCH: main
-        run: python reel_local.py --month "${{ inputs.month }}" --gancho
+        run: python reel_local.py --month "$MONTH" --gancho
       - name: Guardar los videos en el repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add assets/reels/${{ inputs.month }}-*.mp4
+          shopt -s nullglob
+          videos=(assets/reels/"$MONTH"-*.mp4)
+          if [ ${#videos[@]} -eq 0 ]; then echo "::warning::No se armó ningún video de $MONTH."; exit 0; fi
+          git add -- "${videos[@]}"
           if git diff --cached --quiet; then echo "No hay videos nuevos."; exit 0; fi
-          git commit -m "Reels de ${{ inputs.month }} (reel_local.py --gancho)"
+          git commit -m "Reels de $MONTH (reel_local.py --gancho)"
+          # Si main avanzó mientras corría, se suma a lo nuevo antes de subir.
+          git pull --rebase origin main
           git push origin HEAD:main
       - name: Enlazar los videos en la hoja
         env:
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
-          MONTH: ${{ inputs.month }}
           REPO: ${{ github.repository }}
         run: |
           python - <<'PY'

@@ -61,7 +61,11 @@ FUENTE = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 def _lineas(texto: str, ancho: int = 20) -> str:
     """Parte el gancho en líneas cortas para que quepa en 1080 px."""
     import textwrap
-    return "\n".join(textwrap.wrap(texto.strip(), width=ancho)[:4])
+    lineas = textwrap.wrap(texto.strip(), width=ancho)
+    if len(lineas) > 5:  # gancho muy largo: se corta con "…" en vez de perder el final mudo
+        lineas = lineas[:5]
+        lineas[-1] = lineas[-1].rstrip(" .,;:") + "…"
+    return "\n".join(lineas)
 
 
 def filtro_gancho(texto: str, archivo: Path) -> str:
