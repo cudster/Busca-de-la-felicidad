@@ -9,8 +9,8 @@
       "pillar": "drama",
       "topic": "Gimli Glider: the 767 that ran out of fuel at 41,000 ft",
       "hook_en": "This 767 ran out of fuel at 41,000 feet.",
-      "caption_en": "July 1983. Air Canada Flight 143 ran out of fuel at 41,000 ft. Canada had just switched to metric, and the fuel was worked out in pounds instead of kilograms: they left with about half of what they needed. Both engines quit. The captain was a glider pilot, the first officer knew an old air force base at Gimli, and they glided in, landing on a runway being used for car races. All 69 people on board survived. Would you have tried to glide it in? 👇",
-      "caption_es": "Julio de 1983. El vuelo 143 de Air Canada se quedó sin combustible a 41.000 pies. Canadá recién pasaba al sistema métrico y el combustible se calculó en libras en vez de kilos: salieron con cerca de la mitad de lo necesario. Se apagaron ambos motores. El capitán era piloto de planeadores, el primer oficial conocía una base aérea en desuso en Gimli, y llegaron planeando a una pista que ese día se usaba para carreras de autos. Sobrevivieron las 69 personas a bordo. ¿Tú habrías intentado planear? 👇",
+      "caption_en": "July 1983. Air Canada Flight 143 ran out of fuel at 41,000 ft. Canada had just switched to metric, and the fuel was worked out in pounds instead of kilograms: they left with about half of what they needed. Both engines quit. The captain was a glider pilot, the first officer knew an old air force base at Gimli, and they glided in, landing on a runway being used for car races. All 69 people on board survived. Would you have tried to glide it in? 👇\n\n📷 Andrew Thomas / Wikimedia Commons (CC BY-SA 2.0)",
+      "caption_es": "Julio de 1983. El vuelo 143 de Air Canada se quedó sin combustible a 41.000 pies. Canadá recién pasaba al sistema métrico y el combustible se calculó en libras en vez de kilos: salieron con cerca de la mitad de lo necesario. Se apagaron ambos motores. El capitán era piloto de planeadores, el primer oficial conocía una base aérea en desuso en Gimli, y llegaron planeando a una pista que ese día se usaba para carreras de autos. Sobrevivieron las 69 personas a bordo. ¿Tú habrías intentado planear? 👇\n\n📷 Andrew Thomas / Wikimedia Commons (CC BY-SA 2.0)",
       "hashtags": [
         "#aviation",
         "#avgeek",
@@ -22,7 +22,8 @@
       "visual_prompt": "Air Canada Boeing 767 in flight, slow reveal.",
       "asset_path": "",
       "approved": false,
-      "published": false
+      "published": false,
+      "foto": "C-GAUN 604 Boeing 767-233 Air Canada, the \"Gimli Glider\", Toronto, July 14 1984. (5530418110).jpg"
     },
     {
       "id": "2026-12-P02",
@@ -32,8 +33,8 @@
       "pillar": "technical_awe",
       "topic": "Why Airplane Wings Bend So Much",
       "hook_en": "If this wing didn't bend, it would snap.",
-      "caption_en": "A rigid wing would crack under turbulence. Wings are built to flex so the load spreads out instead of breaking them. Watch from the window on your next takeoff: the tip lifts and curves up as the wing carries the whole plane. Save this for your next flight ✈️",
-      "caption_es": "Un ala rígida se trizaría con la turbulencia. Las alas están hechas para flectarse, así la carga se reparte en vez de romperlas. Mira por la ventana en tu próximo despegue: la punta sube y se curva mientras el ala carga todo el avión. Guárdalo para tu próximo vuelo ✈️",
+      "caption_en": "A rigid wing would crack under turbulence. Wings are built to flex so the load spreads out instead of breaking them. Watch from the window on your next takeoff: the tip lifts and curves up as the wing carries the whole plane. Save this for your next flight ✈️\n\n📷 BriYYZ / Wikimedia Commons (CC BY-SA 2.0)",
+      "caption_es": "Un ala rígida se trizaría con la turbulencia. Las alas están hechas para flectarse, así la carga se reparte en vez de romperlas. Mira por la ventana en tu próximo despegue: la punta sube y se curva mientras el ala carga todo el avión. Guárdalo para tu próximo vuelo ✈️\n\n📷 BriYYZ / Wikimedia Commons (CC BY-SA 2.0)",
       "hashtags": [
         "#aviation",
         "#avgeek",
@@ -45,7 +46,8 @@
       "visual_prompt": "Wing bend in flight seen from the cabin window.",
       "asset_path": "",
       "approved": false,
-      "published": false
+      "published": false,
+      "foto": "787 wing bend (6333385705).jpg"
     },
     {
       "id": "2026-12-P03",
@@ -55,8 +57,8 @@
       "pillar": "technical_awe",
       "topic": "Why cabin lights dim for landing",
       "hook_en": "They're not dimming the lights to help you sleep.",
-      "caption_en": "Takeoff and landing are the busiest moments of a flight. If an evacuation ever happens at night, your eyes need to be used to the dark already. Same reason the window shades go up: the crew needs to see outside. Did you know this? Comment yes or no 👇",
-      "caption_es": "El despegue y el aterrizaje son los momentos más exigentes de un vuelo. Si alguna vez hubiera que evacuar de noche, tus ojos tienen que estar acostumbrados a la oscuridad. Por lo mismo se suben las cortinas: la tripulación necesita ver hacia afuera. ¿Lo sabías? Comenta sí o no 👇",
+      "caption_en": "Takeoff and landing are the busiest moments of a flight. If an evacuation ever happens at night, your eyes need to be used to the dark already. Same reason the window shades go up: the crew needs to see outside. Did you know this? Comment yes or no 👇\n\n📷 Minette Lontsie / Wikimedia Commons (CC BY-SA 4.0)",
+      "caption_es": "El despegue y el aterrizaje son los momentos más exigentes de un vuelo. Si alguna vez hubiera que evacuar de noche, tus ojos tienen que estar acostumbrados a la oscuridad. Por lo mismo se suben las cortinas: la tripulación necesita ver hacia afuera. ¿Lo sabías? Comenta sí o no 👇\n\n📷 Minette Lontsie / Wikimedia Commons (CC BY-SA 4.0)",
       "hashtags": [
         "#aviation",
         "#avgeek",
@@ -68,7 +70,8 @@
       "visual_prompt": "Airbus A320 on a night approach, runway lights.",
       "asset_path": "",
       "approved": false,
-      "published": false
+      "published": false,
+      "foto": "Passengers in an Airplane.jpg"
     },
     {
       "id": "2026-12-P04",
@@ -78,8 +81,8 @@
       "pillar": "drama",
       "topic": "British Airways Flight 9: the 747 that lost all four engines",
       "hook_en": "\"We have a small problem. All four engines have stopped.\"",
-      "caption_en": "June 1982, a British Airways 747 at night over Indonesia. A strange glow on the windshield, a sulfur smell in the cabin, and then all four engines shut down one after another. They had flown into volcanic ash. The 747 glided, and lower down, out of the ash, the engines came back. They landed in Jakarta. Would you stay calm hearing that announcement? 👇",
-      "caption_es": "Junio de 1982, un 747 de British Airways de noche sobre Indonesia. Un resplandor raro en el parabrisas, olor a azufre en la cabina, y luego los cuatro motores se apagaron uno tras otro. Habían entrado en ceniza volcánica. El 747 planeó y, más abajo, fuera de la ceniza, los motores volvieron a encender. Aterrizaron en Yakarta. ¿Te habrías quedado tranquilo con ese anuncio? 👇",
+      "caption_en": "June 1982, a British Airways 747 at night over Indonesia. A strange glow on the windshield, a sulfur smell in the cabin, and then all four engines shut down one after another. They had flown into volcanic ash. The 747 glided, and lower down, out of the ash, the engines came back. They landed in Jakarta. Would you stay calm hearing that announcement? 👇\n\n📷 G B_NZ / Wikimedia Commons (CC BY-SA 2.0)",
+      "caption_es": "Junio de 1982, un 747 de British Airways de noche sobre Indonesia. Un resplandor raro en el parabrisas, olor a azufre en la cabina, y luego los cuatro motores se apagaron uno tras otro. Habían entrado en ceniza volcánica. El 747 planeó y, más abajo, fuera de la ceniza, los motores volvieron a encender. Aterrizaron en Yakarta. ¿Te habrías quedado tranquilo con ese anuncio? 👇\n\n📷 G B_NZ / Wikimedia Commons (CC BY-SA 2.0)",
       "hashtags": [
         "#aviation",
         "#avgeek",
@@ -91,7 +94,8 @@
       "visual_prompt": "Boeing 747 cruising at night.",
       "asset_path": "",
       "approved": false,
-      "published": false
+      "published": false,
+      "foto": "BA 747-200 G-BDXH at LHR (16748337441).jpg"
     },
     {
       "id": "2026-12-P05",
@@ -101,8 +105,8 @@
       "pillar": "drama",
       "topic": "Why airplane windows are round: the de Havilland Comet",
       "hook_en": "Square windows brought down jets.",
-      "caption_en": "The de Havilland Comet, the first jetliner, had nearly square windows. Every flight pressurized and depressurized the cabin, and the stress piled up at those sharp corners until metal fatigue cracks grew. Comets broke up in flight in 1954. Since then, plane windows are rounded: curves spread the stress evenly. Save this 📌",
-      "caption_es": "El de Havilland Comet, el primer avión comercial a reacción, tenía ventanas casi cuadradas. En cada vuelo la cabina se presurizaba y despresurizaba, y la tensión se acumulaba en esas esquinas hasta que crecieron grietas por fatiga del metal. En 1954 hubo Comets que se partieron en vuelo. Desde entonces las ventanas son redondeadas: las curvas reparten la tensión. Guárdalo 📌",
+      "caption_en": "The de Havilland Comet, the first jetliner, had nearly square windows. Every flight pressurized and depressurized the cabin, and the stress piled up at those sharp corners until metal fatigue cracks grew. Comets broke up in flight in 1954. Since then, plane windows are rounded: curves spread the stress evenly. Save this 📌\n\n📷 Completeaerogeek / Wikimedia Commons (CC BY-SA 4.0)",
+      "caption_es": "El de Havilland Comet, el primer avión comercial a reacción, tenía ventanas casi cuadradas. En cada vuelo la cabina se presurizaba y despresurizaba, y la tensión se acumulaba en esas esquinas hasta que crecieron grietas por fatiga del metal. En 1954 hubo Comets que se partieron en vuelo. Desde entonces las ventanas son redondeadas: las curvas reparten la tensión. Guárdalo 📌\n\n📷 Completeaerogeek / Wikimedia Commons (CC BY-SA 4.0)",
       "hashtags": [
         "#aviation",
         "#avgeek",
@@ -114,7 +118,8 @@
       "visual_prompt": "de Havilland Comet airliner, archive photo.",
       "asset_path": "",
       "approved": false,
-      "published": false
+      "published": false,
+      "foto": "Comet 1 windows.png"
     },
     {
       "id": "2026-12-P06",
@@ -124,8 +129,8 @@
       "pillar": "technical_awe",
       "topic": "Flights that land before they take off: the International Date Line",
       "hook_en": "This flight lands before it takes off.",
-      "caption_en": "Fly east across the International Date Line and the calendar jumps back a day. Some flights from Asia to the Americas leave on one date and land on the previous date, hours \"before\" they departed. Time travel, airline style. Would you take the flight that lands yesterday? 👇",
-      "caption_es": "Si vuelas hacia el este cruzando la línea internacional de cambio de fecha, el calendario retrocede un día. Algunos vuelos de Asia a América despegan en una fecha y aterrizan en la fecha anterior, horas \"antes\" de haber salido. Viajes en el tiempo, versión aerolínea. ¿Tomarías el vuelo que aterriza ayer? 👇",
+      "caption_en": "Fly east across the International Date Line and the calendar jumps back a day. Some flights from Asia to the Americas leave on one date and land on the previous date, hours \"before\" they departed. Time travel, airline style. Would you take the flight that lands yesterday? 👇\n\n📷 Jailbird / Wikimedia Commons (CC BY-SA 3.0)",
+      "caption_es": "Si vuelas hacia el este cruzando la línea internacional de cambio de fecha, el calendario retrocede un día. Algunos vuelos de Asia a América despegan en una fecha y aterrizan en la fecha anterior, horas \"antes\" de haber salido. Viajes en el tiempo, versión aerolínea. ¿Tomarías el vuelo que aterriza ayer? 👇\n\n📷 Jailbird / Wikimedia Commons (CC BY-SA 3.0)",
       "hashtags": [
         "#aviation",
         "#avgeek",
@@ -137,7 +142,8 @@
       "visual_prompt": "Boeing 777 over the Pacific Ocean.",
       "asset_path": "",
       "approved": false,
-      "published": false
+      "published": false,
+      "foto": "International Date Line.png"
     },
     {
       "id": "2026-12-P07",
@@ -147,8 +153,8 @@
       "pillar": "technical_awe",
       "topic": "Why planes leave white trails in the sky (contrails)",
       "hook_en": "Those white lines in the sky aren't smoke.",
-      "caption_en": "Jet engines release hot, humid exhaust. At cruise altitude the air is far below freezing, so that water vapor turns into ice crystals almost instantly, and that's the white line you see: a contrail, short for condensation trail. If it fades fast, the air up there is dry. If it lingers, it's humid. Save this for the next one you spot ✈️",
-      "caption_es": "Los motores a reacción botan gases calientes y húmedos. A la altura de crucero el aire está muy bajo cero, así que ese vapor de agua se convierte en cristales de hielo casi al instante, y esa es la línea blanca que ves: una estela de condensación. Si se borra rápido, el aire allá arriba está seco. Si se queda, está húmedo. Guárdalo para la próxima que veas ✈️",
+      "caption_en": "Jet engines release hot, humid exhaust. At cruise altitude the air is far below freezing, so that water vapor turns into ice crystals almost instantly, and that's the white line you see: a contrail, short for condensation trail. If it fades fast, the air up there is dry. If it lingers, it's humid. Save this for the next one you spot ✈️\n\n📷 Sergey Kustov / Wikimedia Commons (CC BY-SA 3.0)",
+      "caption_es": "Los motores a reacción botan gases calientes y húmedos. A la altura de crucero el aire está muy bajo cero, así que ese vapor de agua se convierte en cristales de hielo casi al instante, y esa es la línea blanca que ves: una estela de condensación. Si se borra rápido, el aire allá arriba está seco. Si se queda, está húmedo. Guárdalo para la próxima que veas ✈️\n\n📷 Sergey Kustov / Wikimedia Commons (CC BY-SA 3.0)",
       "hashtags": [
         "#aviation",
         "#avgeek",
@@ -160,7 +166,8 @@
       "visual_prompt": "Contrail sky.",
       "asset_path": "",
       "approved": false,
-      "published": false
+      "published": false,
+      "foto": "Contrails of KLM Boeing 747-400 over Khimki 22-Oct-2011.jpg"
     },
     {
       "id": "2026-12-P08",
@@ -170,8 +177,8 @@
       "pillar": "technical_awe",
       "topic": "Why the 787 Dreamliner windows have no shades",
       "hook_en": "This plane has no window shades.",
-      "caption_en": "On the Boeing 787 you don't pull a shade down. You press a button and the window itself darkens, step by step, until it's almost black. They're electrochromic windows, and they're also bigger than on most airliners. Window seat people: love it or miss the old shade? 👇",
-      "caption_es": "En el Boeing 787 no se baja una cortina. Aprietas un botón y la ventana misma se oscurece, por niveles, hasta quedar casi negra. Son ventanas electrocrómicas, y además más grandes que en la mayoría de los aviones. Gente de ventana: ¿les encanta o extrañan la cortina de siempre? 👇",
+      "caption_en": "On the Boeing 787 you don't pull a shade down. You press a button and the window itself darkens, step by step, until it's almost black. They're electrochromic windows, and they're also bigger than on most airliners. Window seat people: love it or miss the old shade? 👇\n\n📷 Jun Seita / Wikimedia Commons (CC BY 2.0)",
+      "caption_es": "En el Boeing 787 no se baja una cortina. Aprietas un botón y la ventana misma se oscurece, por niveles, hasta quedar casi negra. Son ventanas electrocrómicas, y además más grandes que en la mayoría de los aviones. Gente de ventana: ¿les encanta o extrañan la cortina de siempre? 👇\n\n📷 Jun Seita / Wikimedia Commons (CC BY 2.0)",
       "hashtags": [
         "#aviation",
         "#avgeek",
@@ -183,7 +190,8 @@
       "visual_prompt": "Boeing 787 Dreamliner in flight.",
       "asset_path": "",
       "approved": false,
-      "published": false
+      "published": false,
+      "foto": "ANA Boeing 787-8 Dreamliner electrochromic window.jpg"
     }
   ]
 }
