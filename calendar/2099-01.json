@@ -71,7 +71,7 @@
       "asset_path": "",
       "approved": false,
       "published": false,
-      "foto": "Night flight (14420754680).jpg"
+      "foto": "Passengers in an Airplane.jpg"
     },
     {
       "id": "2099-01-P04",
@@ -192,126 +192,6 @@
       "approved": false,
       "published": false,
       "foto": "ANA Boeing 787-8 Dreamliner electrochromic window.jpg"
-    },
-    {
-      "id": "2099-01-P09",
-      "date": "2026-12-24",
-      "time_utc": "12:00",
-      "type": "reel",
-      "pillar": "technical_awe",
-      "topic": "Why cabin lights dim for landing",
-      "hook_en": "They're not dimming the lights to help you sleep.",
-      "caption_en": "Takeoff and landing are the busiest moments of a flight. If an evacuation ever happens at night, your eyes need to be used to the dark already. Same reason the window shades go up: the crew needs to see outside. Did you know this? Comment yes or no 👇",
-      "caption_es": "El despegue y el aterrizaje son los momentos más exigentes de un vuelo. Si alguna vez hubiera que evacuar de noche, tus ojos tienen que estar acostumbrados a la oscuridad. Por lo mismo se suben las cortinas: la tripulación necesita ver hacia afuera. ¿Lo sabías? Comenta sí o no 👇",
-      "hashtags": [
-        "#aviation",
-        "#avgeek",
-        "#flyingtips",
-        "#travel",
-        "#cabincrew"
-      ],
-      "cta": "none",
-      "visual_prompt": "Airbus A320 on a night approach, runway lights.",
-      "asset_path": "",
-      "approved": false,
-      "published": false,
-      "foto": "Delta MD-88 With Mood Lighting.jpg"
-    },
-    {
-      "id": "2099-01-P10",
-      "date": "2026-12-24",
-      "time_utc": "12:00",
-      "type": "reel",
-      "pillar": "technical_awe",
-      "topic": "Why cabin lights dim for landing",
-      "hook_en": "They're not dimming the lights to help you sleep.",
-      "caption_en": "Takeoff and landing are the busiest moments of a flight. If an evacuation ever happens at night, your eyes need to be used to the dark already. Same reason the window shades go up: the crew needs to see outside. Did you know this? Comment yes or no 👇",
-      "caption_es": "El despegue y el aterrizaje son los momentos más exigentes de un vuelo. Si alguna vez hubiera que evacuar de noche, tus ojos tienen que estar acostumbrados a la oscuridad. Por lo mismo se suben las cortinas: la tripulación necesita ver hacia afuera. ¿Lo sabías? Comenta sí o no 👇",
-      "hashtags": [
-        "#aviation",
-        "#avgeek",
-        "#flyingtips",
-        "#travel",
-        "#cabincrew"
-      ],
-      "cta": "none",
-      "visual_prompt": "Airbus A320 on a night approach, runway lights.",
-      "asset_path": "",
-      "approved": false,
-      "published": false,
-      "foto": "Passengers in an Airplane.jpg"
-    },
-    {
-      "id": "2099-01-P11",
-      "date": "2026-12-24",
-      "time_utc": "12:00",
-      "type": "reel",
-      "pillar": "technical_awe",
-      "topic": "Why cabin lights dim for landing",
-      "hook_en": "They're not dimming the lights to help you sleep.",
-      "caption_en": "Takeoff and landing are the busiest moments of a flight. If an evacuation ever happens at night, your eyes need to be used to the dark already. Same reason the window shades go up: the crew needs to see outside. Did you know this? Comment yes or no 👇",
-      "caption_es": "El despegue y el aterrizaje son los momentos más exigentes de un vuelo. Si alguna vez hubiera que evacuar de noche, tus ojos tienen que estar acostumbrados a la oscuridad. Por lo mismo se suben las cortinas: la tripulación necesita ver hacia afuera. ¿Lo sabías? Comenta sí o no 👇",
-      "hashtags": [
-        "#aviation",
-        "#avgeek",
-        "#flyingtips",
-        "#travel",
-        "#cabincrew"
-      ],
-      "cta": "none",
-      "visual_prompt": "Airbus A320 on a night approach, runway lights.",
-      "asset_path": "",
-      "approved": false,
-      "published": false,
-      "foto": "JAL night landing at Osaka International Airport.jpg"
-    },
-    {
-      "id": "2099-01-P12",
-      "date": "2026-12-24",
-      "time_utc": "12:00",
-      "type": "reel",
-      "pillar": "technical_awe",
-      "topic": "Why cabin lights dim for landing",
-      "hook_en": "They're not dimming the lights to help you sleep.",
-      "caption_en": "Takeoff and landing are the busiest moments of a flight. If an evacuation ever happens at night, your eyes need to be used to the dark already. Same reason the window shades go up: the crew needs to see outside. Did you know this? Comment yes or no 👇",
-      "caption_es": "El despegue y el aterrizaje son los momentos más exigentes de un vuelo. Si alguna vez hubiera que evacuar de noche, tus ojos tienen que estar acostumbrados a la oscuridad. Por lo mismo se suben las cortinas: la tripulación necesita ver hacia afuera. ¿Lo sabías? Comenta sí o no 👇",
-      "hashtags": [
-        "#aviation",
-        "#avgeek",
-        "#flyingtips",
-        "#travel",
-        "#cabincrew"
-      ],
-      "cta": "none",
-      "visual_prompt": "Airbus A320 on a night approach, runway lights.",
-      "asset_path": "",
-      "approved": false,
-      "published": false,
-      "foto": "Boeing 787 cabin LED lights.jpg"
-    },
-    {
-      "id": "2099-01-P13",
-      "date": "2026-12-28",
-      "time_utc": "12:00",
-      "type": "reel",
-      "pillar": "drama",
-      "topic": "Why airplane windows are round: the de Havilland Comet",
-      "hook_en": "Square windows brought down jets.",
-      "caption_en": "The de Havilland Comet, the first jetliner, had nearly square windows. Every flight pressurized and depressurized the cabin, and the stress piled up at those sharp corners until metal fatigue cracks grew. Comets broke up in flight in 1954. Since then, plane windows are rounded: curves spread the stress evenly. Save this 📌",
-      "caption_es": "El de Havilland Comet, el primer avión comercial a reacción, tenía ventanas casi cuadradas. En cada vuelo la cabina se presurizaba y despresurizaba, y la tensión se acumulaba en esas esquinas hasta que crecieron grietas por fatiga del metal. En 1954 hubo Comets que se partieron en vuelo. Desde entonces las ventanas son redondeadas: las curvas reparten la tensión. Guárdalo 📌",
-      "hashtags": [
-        "#aviation",
-        "#avgeek",
-        "#aviationhistory",
-        "#engineering",
-        "#planes"
-      ],
-      "cta": "none",
-      "visual_prompt": "de Havilland Comet airliner, archive photo.",
-      "asset_path": "",
-      "approved": false,
-      "published": false,
-      "foto": "De Havilland DH.106 Comet 1A ‘F-BGNX’ (50116464482).jpg"
     }
   ]
 }

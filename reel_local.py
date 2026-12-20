@@ -70,14 +70,23 @@ def _lineas(texto: str, ancho: int = 16) -> str:
 
 def filtro_gancho(texto: str, archivo: Path) -> str:
     """drawtext con el gancho arriba, en caja semitransparente, todo el reel.
-    El texto va por archivo para no pelear con el escapado de ffmpeg."""
+
+    Un drawtext por línea: con varias líneas en un mismo texto, el ffmpeg de
+    GitHub Actions dibuja el salto de línea como un cuadradito al final de cada
+    línea. Cada línea va por archivo para no pelear con el escapado de ffmpeg.
+    """
     if not texto or not FUENTE.exists():
         return ""
-    archivo.write_text(_lineas(texto), encoding="utf-8")
-    return (f",drawtext=fontfile={FUENTE}:textfile={archivo}:"
-            f"fontsize=56:fontcolor=white:line_spacing=14:"
-            f"box=1:boxcolor=black@0.55:boxborderw=28:"
-            f"x=(w-text_w)/2:y=h*0.12")
+    filtros = []
+    for i, linea in enumerate(_lineas(texto).split("\n")):
+        f = archivo.with_name(f"{archivo.stem}.{i}.txt")
+        f.write_text(linea, encoding="utf-8")
+        filtros.append(
+            f",drawtext=fontfile={FUENTE}:textfile={f}:"
+            f"fontsize=56:fontcolor=white:"
+            f"box=1:boxcolor=black@0.55:boxborderw=16:"
+            f"x=(w-text_w)/2:y=h*0.12+{i * 88}")
+    return "".join(filtros)
 
 
 def foto_de(post: dict) -> str | None:
@@ -167,7 +176,8 @@ def construir(post: dict, gancho: bool = False) -> str | None:
         return None
     finally:
         jpg.unlink(missing_ok=True)
-        (REELS / f".{pid}.txt").unlink(missing_ok=True)
+        for f in REELS.glob(f".{pid}.*txt"):
+            f.unlink(missing_ok=True)
 
     mb = mp4.stat().st_size / 1e6
     repo, rama = _env("GITHUB_REPO"), _env("GITHUB_BRANCH") or "main"

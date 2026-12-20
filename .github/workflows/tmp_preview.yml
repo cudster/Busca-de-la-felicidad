@@ -15,7 +15,7 @@ jobs:
       - run: python reel_local.py --month 2099-01 --gancho
         env:
           GITHUB_REPO: ${{ github.repository }}
-      - run: bash tmp_preview/frames.sh
+      - run: bash tmp_preview/frames.sh && python tmp_preview/meta.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
