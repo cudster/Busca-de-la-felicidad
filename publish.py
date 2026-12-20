@@ -312,7 +312,10 @@ def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
             if sheets.ensure_hold_column(sheet_id):
                 print("   ✓ Agregué la columna 'hold' (casilla para frenar un post).")
         except Exception as e:
-            print(f"   ⚠️  no pude agregar la columna 'hold': {e}")
+            # Sin la casilla para frenar, no se publica nada que no esté aprobado.
+            print(f"   ⚠️  no pude agregar la columna 'hold': {e}. "
+                  "Esta corrida solo publica lo aprobado.")
+            approval_mode = "explicit"
     rows, _gid = sheets.read_all_posts(sheet_id)
     now = dt.datetime.now(dt.timezone.utc)
     print(f"Modo de aprobación: {approval_mode}")
@@ -341,7 +344,7 @@ def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
             print(f"   ⚠️  {r.get('id','?')}: sin URL pública en asset_path. "
                   f"Fila saltada; entra el respaldo si no queda nada más.")
             continue
-        if not asset_vivo(re.split(r"[\s,]+", asset)[0]):
+        if not all(asset_vivo(u) for u in re.split(r"[\s,]+", asset) if u):
             print(f"   ⚠️  {r.get('id','?')}: el media ya no existe (404/403). "
                   f"Fila saltada; entra el respaldo si no queda nada más.")
             continue

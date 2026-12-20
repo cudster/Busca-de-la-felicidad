@@ -78,8 +78,8 @@ def autorizado(row: dict, mode: str, now: dt.datetime) -> bool:
     """¿Esta fila tiene permiso para salir? (no mira si tiene media ni si ya venció)."""
     if _is_true(row.get("published")):
         return False
-    # En modo veto la casilla hold manda: frena aunque el post esté aprobado.
-    if mode == "veto" and _is_true(row.get("hold")):
+    # La casilla hold manda en cualquier modo: frena aunque el post esté aprobado.
+    if _is_true(row.get("hold")):
         return False
     if _is_true(row.get("approved")):
         return True

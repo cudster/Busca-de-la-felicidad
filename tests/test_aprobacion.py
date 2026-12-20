@@ -73,8 +73,8 @@ def test_aviso_alerta_si_dos_dias_sin_publicar():
 
 def test_hold_frena_aunque_este_aprobado_en_veto():
     assert not aprobacion.autorizado(fila(approved="TRUE", hold="TRUE"), "veto", NOW)
-    # En explicit la casilla hold no existe para el cliente: manda approved.
-    assert aprobacion.autorizado(fila(approved="TRUE", hold="TRUE"), "explicit", NOW)
+    # hold frena también en explicit, por si un cliente llega a tener la casilla.
+    assert not aprobacion.autorizado(fila(approved="TRUE", hold="TRUE"), "explicit", NOW)
 
 
 def test_hora_acepta_segundos_y_hora_de_un_digito():
@@ -142,3 +142,40 @@ def test_post_puntual_no_publica_respaldo(monkeypatch, capsys):
     publish.cmd_run_sheet({}, True, "P05", "IG", "TOK", "SHEET", "en",
                           slug="epic-plane", approval_mode="veto")
     assert llamado == []
+
+
+def test_aviso_sale_aunque_no_pueda_leer_la_hoja():
+    import aviso_nocturno
+    asunto, cuerpo = aviso_nocturno.armar([], 0, "SHEET", "veto", NOW - dt.timedelta(hours=3),
+                                          NOW, error_hoja="APIError: 403")
+    assert "no pude leer la hoja" in asunto and "403" in cuerpo
+
+
+def test_sin_columna_hold_solo_publica_aprobados(monkeypatch, capsys):
+    import publish, sheets, evergreen
+    def falla(sid):
+        raise RuntimeError("sin permiso")
+    monkeypatch.setattr(sheets, "ensure_hold_column", falla)
+    monkeypatch.setattr(sheets, "read_all_posts", lambda sid: ([dict(fila(), _row=2)], 0))
+    monkeypatch.setattr(publish, "asset_vivo", lambda u: True)
+    publicados = []
+    monkeypatch.setattr(publish, "publish_post", lambda *a, **k: publicados.append(a) or "ID")
+    monkeypatch.setattr(sheets, "mark_published", lambda *a, **k: None)
+    monkeypatch.setattr(evergreen, "publicar", lambda *a, **k: None)
+    publish.cmd_run_sheet({}, False, None, "IG", "TOK", "SHEET", "en",
+                          slug="epic-plane", approval_mode="veto")
+    assert publicados == []
+    assert "solo publica lo aprobado" in capsys.readouterr().out
+
+
+def test_carrusel_revisa_todas_las_imagenes(monkeypatch):
+    import publish, sheets, evergreen
+    row = dict(fila(type="carousel", approved="TRUE",
+                    asset_path="https://a/1.jpg, https://a/2.jpg https://a/3.jpg"), _row=2)
+    monkeypatch.setattr(sheets, "read_all_posts", lambda sid: ([row], 0))
+    vistos = []
+    monkeypatch.setattr(publish, "asset_vivo", lambda u: vistos.append(u) or not u.endswith("3.jpg"))
+    monkeypatch.setattr(evergreen, "publicar", lambda *a, **k: None)
+    publish.cmd_run_sheet({}, True, None, "IG", "TOK", "SHEET", "en",
+                          slug="epic-plane", approval_mode="veto")
+    assert vistos == ["https://a/1.jpg", "https://a/2.jpg", "https://a/3.jpg"]

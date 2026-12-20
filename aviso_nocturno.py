@@ -55,7 +55,8 @@ def _hora_cl(r: dict) -> str:
 
 def armar(rows: list[dict], gid: int, sheet_id: str, mode: str,
           ultimo: dt.datetime | None, now: dt.datetime,
-          error_meta: str | None = None) -> tuple[str, str]:
+          error_meta: str | None = None,
+          error_hoja: str | None = None) -> tuple[str, str]:
     """Devuelve (asunto, cuerpo_html). Sin red: se puede probar."""
     import sheets
     salen = aprobacion.proximos(rows, mode, now, HORAS_VENTANA)
@@ -69,7 +70,9 @@ def armar(rows: list[dict], gid: int, sheet_id: str, mode: str,
     dias = None if ultimo is None else (now - ultimo).total_seconds() / 86400
     alerta = error_meta is None and (dias is None or dias >= DIAS_ALERTA)
 
-    if error_meta:
+    if error_hoja:
+        asunto = "⚠️ Epic.Plane: no pude leer la hoja de posts"
+    elif error_meta:
         asunto = "⚠️ Epic.Plane: no pude revisar Instagram (token o conexión)"
     elif alerta:
         n = "varios" if dias is None else f"{int(dias)}"
@@ -81,6 +84,11 @@ def armar(rows: list[dict], gid: int, sheet_id: str, mode: str,
 
     e = html.escape
     partes = ['<div style="font-family:Arial,sans-serif;max-width:620px">']
+    if error_hoja:
+        partes.append(
+            '<p style="background:#fde2e1;padding:12px;border-radius:8px">'
+            '<b>No pude leer la Google Sheet, así que no sé qué sale mañana.</b> '
+            f'Revisa las credenciales de Google ({e(error_hoja)}).</p>')
     if error_meta:
         partes.append(
             '<p style="background:#fff4d6;padding:12px;border-radius:8px">'
@@ -109,7 +117,7 @@ def armar(rows: list[dict], gid: int, sheet_id: str, mode: str,
                    'agregues.</span><br>' if sin_media else
                    f'<a href="{e(media.split(",")[0])}">Ver media</a> · ')
                 + f'<a href="{e(sheets.row_link(sheet_id, gid, r["_row"]))}">Frenar</a></div>')
-    else:
+    elif not error_hoja:
         partes.append("<p>No hay posts programados para las próximas horas. "
                       "Si sigue así, sale un post de respaldo atemporal.</p>")
 
@@ -140,9 +148,13 @@ def main() -> None:
     # Solo Epic.Plane: lee SHEET_ID e IG_USER_ID, que son de esta cuenta.
     mode = aprobacion.modo("epic-plane")
     now = dt.datetime.now(dt.timezone.utc)
-    rows, gid = sheets.read_all_posts(sheet_id)
     ultimo, error_meta = ultimo_post(c["IG_USER_ID"], c["META_PAGE_TOKEN"])
-    asunto, cuerpo = armar(rows, gid, sheet_id, mode, ultimo, now, error_meta)
+    try:
+        rows, gid = sheets.read_all_posts(sheet_id)
+        error_hoja = None
+    except Exception as e:                       # credenciales, red, API de Sheets
+        rows, gid, error_hoja = [], 0, f"{type(e).__name__}: {e}"[:160]
+    asunto, cuerpo = armar(rows, gid, sheet_id, mode, ultimo, now, error_meta, error_hoja)
     if args.dry_run:
         print("ASUNTO:", asunto)
         print(cuerpo)
