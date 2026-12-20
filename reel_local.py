@@ -81,8 +81,15 @@ def filtro_gancho(texto: str, archivo: Path) -> str:
 
 
 def foto_de(post: dict) -> str | None:
-    """La misma foto curada que usaría el post como imagen."""
+    """La foto del post: la elegida a mano (campo "foto") o, si no hay, la curada."""
     import re
+    if post.get("foto"):
+        # Elegida a mano para que calce con el tema. Si falla, NO se busca otra:
+        # mejor un reel que falta (y se avisa) que uno con un avión que no es.
+        u = media.commons_file(post["foto"], width=2400)
+        if not u:
+            print(f"   ⚠️  {post.get('id')}: no encontré la foto elegida en Commons ({post['foto']}).")
+        return u
     m = re.search(r"P(\d+)$", str(post.get("id", "")))
     var = int(m.group(1)) if m else 0
     for q in (media.derive_fenomeno(post), media.derive_aircraft_wiki(post)):
@@ -94,6 +101,28 @@ def foto_de(post: dict) -> str | None:
     return None
 
 
+def encuadre(jpg: Path) -> str:
+    """Filtro que lleva la foto a 9:16 sin cortar el tema.
+
+    Una foto horizontal recortada al centro en vertical deja medio avión (la
+    cola o la nariz). Si es horizontal, va completa al centro sobre una copia
+    desenfocada de sí misma. Si ya es vertical, se recorta normal.
+    """
+    try:
+        wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                             "-show_entries", "stream=width,height", "-of", "csv=p=0",
+                             str(jpg)], capture_output=True, text=True, check=True).stdout
+        w, h = (int(x) for x in wh.strip().split(",")[:2])
+    except Exception:
+        w, h = 1, 1
+    if w / h <= SRC_W / SRC_H * 1.15:
+        return f"scale={SRC_W}:{SRC_H}:force_original_aspect_ratio=increase,crop={SRC_W}:{SRC_H},"
+    return (f"split[f][b];"
+            f"[b]scale={SRC_W}:{SRC_H}:force_original_aspect_ratio=increase,"
+            f"crop={SRC_W}:{SRC_H},boxblur=40:2,eq=brightness=-0.12[bg];"
+            f"[f]scale={SRC_W}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,")
+
+
 def construir(post: dict, gancho: bool = False) -> str | None:
     pid = post["id"]
     url = foto_de(post)
@@ -103,8 +132,15 @@ def construir(post: dict, gancho: bool = False) -> str | None:
     REELS.mkdir(parents=True, exist_ok=True)
     jpg = REELS / f".{pid}.jpg"
     mp4 = REELS / f"{pid}.mp4"
+    elegida = bool(post.get("foto"))
     try:
-        urllib.request.urlretrieve(media.crop_45(url).replace("w=1080&h=1350", f"w={SRC_W}&h={SRC_H}"), jpg)
+        if elegida:
+            # La foto elegida se baja tal cual (sin recorte inteligente externo):
+            # el encuadre lo decide encuadre() para no perder el avión.
+            req = urllib.request.Request(url, headers={"User-Agent": media.WIKI_UA})
+            jpg.write_bytes(urllib.request.urlopen(req, timeout=60).read())
+        else:
+            urllib.request.urlretrieve(media.crop_45(url).replace("w=1080&h=1350", f"w={SRC_W}&h={SRC_H}"), jpg)
     except Exception as e:
         print(f"   ⚠️  {pid}: no pude bajar la foto ({type(e).__name__})")
         return None
@@ -113,9 +149,10 @@ def construir(post: dict, gancho: bool = False) -> str | None:
     # Zoom-OUT: abre cerrado en un detalle y revela el avión completo al final.
     # Es la estructura que pide el guion, y además el zoom-out disimula mejor
     # la falta de resolución que un zoom-in.
-    vf = (f"scale={SRC_W}:{SRC_H}:force_original_aspect_ratio=increase,"
-          f"crop={SRC_W}:{SRC_H},"
-          f"zoompan=z='if(eq(on,0),1.35,max(1.001,zoom-0.0012))':"
+    vf = (encuadre(jpg) if elegida else
+          f"scale={SRC_W}:{SRC_H}:force_original_aspect_ratio=increase,crop={SRC_W}:{SRC_H},")
+    vf += (f"zoompan=z='if(eq(on,0),1.35,max(1.001,zoom-0.0012))':"
+          f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"   # zoom centrado, no a la esquina
           f"d={total}:s={W}x{H}:fps={FPS}"
           + (filtro_gancho(post.get("hook_en", ""), REELS / f".{pid}.txt") if gancho else "")
           + ",format=yuv420p")

@@ -2,7 +2,7 @@ name: TEMP preview fotos diciembre
 on:
   push:
     branches: [fotos-preview-tmp]
-    paths: [tmp_preview/candidatas.json]
+    paths: [calendar/2099-01.json]
 permissions:
   contents: write
 jobs:
@@ -10,9 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: python tmp_preview/run.py
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - run: python reel_local.py --month 2099-01 --gancho
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+      - run: bash tmp_preview/frames.sh
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add tmp_preview/out && git commit -m "previews" && git push origin HEAD:fotos-preview-tmp
+          git add tmp_preview/frames && git commit -m "frames" && git push origin HEAD:fotos-preview-tmp

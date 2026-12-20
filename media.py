@@ -242,6 +242,31 @@ FOTO_PROHIBIDA = re.compile(
     re.I)
 
 
+def commons_file(titulo: str, width: int = 2400) -> str | None:
+    """URL de un archivo PUNTUAL de Commons, elegido a mano para el post.
+
+    La búsqueda (commons_photo) rankea por texto y puede traer cualquier avión
+    parecido; para un post sobre un vuelo o un avión concreto eso no sirve.
+    Si el archivo no existe o no se puede leer, devuelve None: quien llama NO
+    debe caer a una foto buscada, porque esa foto podría no tener que ver.
+    """
+    titulo = titulo.removeprefix("File:")
+    url = ("https://commons.wikimedia.org/w/api.php?action=query&format=json"
+           "&prop=imageinfo&iiprop=url|mime&iiurlwidth=" + str(width) +
+           "&titles=" + urllib.parse.quote("File:" + titulo))
+    req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
+    try:
+        data = json.load(urllib.request.urlopen(req, timeout=30))
+    except (urllib.error.HTTPError, urllib.error.URLError):
+        return None
+    for p in (data.get("query", {}).get("pages", {}) or {}).values():
+        ii = (p.get("imageinfo") or [{}])[0]
+        u = ii.get("thumburl") or ii.get("url")
+        if u:
+            return u.split("?")[0]
+    return None
+
+
 def commons_photo(query: str, width: int = 1600, variante: int = 0) -> dict | None:
     """Trae una foto JPEG correcta y nítida de Wikimedia Commons (URL pública).
 
