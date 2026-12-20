@@ -58,7 +58,7 @@ def _env(clave: str) -> str | None:
 FUENTE = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 
 
-def _lineas(texto: str, ancho: int = 20) -> str:
+def _lineas(texto: str, ancho: int = 16) -> str:
     """Parte el gancho en líneas cortas para que quepa en 1080 px."""
     import textwrap
     lineas = textwrap.wrap(texto.strip(), width=ancho)
@@ -75,7 +75,7 @@ def filtro_gancho(texto: str, archivo: Path) -> str:
         return ""
     archivo.write_text(_lineas(texto), encoding="utf-8")
     return (f",drawtext=fontfile={FUENTE}:textfile={archivo}:"
-            f"fontsize=72:fontcolor=white:line_spacing=14:"
+            f"fontsize=56:fontcolor=white:line_spacing=14:"
             f"box=1:boxcolor=black@0.55:boxborderw=28:"
             f"x=(w-text_w)/2:y=h*0.12")
 
