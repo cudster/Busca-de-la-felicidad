@@ -42,10 +42,38 @@ SRC_W, SRC_H = 1620, 2880
 
 
 def _env(clave: str) -> str | None:
-    for l in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
+    """Variable de entorno (GitHub Actions) o, si no está, la del .env local."""
+    import os
+    if os.environ.get(clave):
+        return os.environ[clave]
+    f = ROOT / ".env"
+    if not f.exists():
+        return None
+    for l in f.read_text(encoding="utf-8").splitlines():
         if l.startswith(clave + "="):
             return l.split("=", 1)[1].strip()
     return None
+
+
+FUENTE = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+
+
+def _lineas(texto: str, ancho: int = 20) -> str:
+    """Parte el gancho en líneas cortas para que quepa en 1080 px."""
+    import textwrap
+    return "\n".join(textwrap.wrap(texto.strip(), width=ancho)[:4])
+
+
+def filtro_gancho(texto: str, archivo: Path) -> str:
+    """drawtext con el gancho arriba, en caja semitransparente, todo el reel.
+    El texto va por archivo para no pelear con el escapado de ffmpeg."""
+    if not texto or not FUENTE.exists():
+        return ""
+    archivo.write_text(_lineas(texto), encoding="utf-8")
+    return (f",drawtext=fontfile={FUENTE}:textfile={archivo}:"
+            f"fontsize=72:fontcolor=white:line_spacing=14:"
+            f"box=1:boxcolor=black@0.55:boxborderw=28:"
+            f"x=(w-text_w)/2:y=h*0.12")
 
 
 def foto_de(post: dict) -> str | None:
@@ -62,7 +90,7 @@ def foto_de(post: dict) -> str | None:
     return None
 
 
-def construir(post: dict) -> str | None:
+def construir(post: dict, gancho: bool = False) -> str | None:
     pid = post["id"]
     url = foto_de(post)
     if not url:
@@ -84,8 +112,9 @@ def construir(post: dict) -> str | None:
     vf = (f"scale={SRC_W}:{SRC_H}:force_original_aspect_ratio=increase,"
           f"crop={SRC_W}:{SRC_H},"
           f"zoompan=z='if(eq(on,0),1.35,max(1.001,zoom-0.0012))':"
-          f"d={total}:s={W}x{H}:fps={FPS},"
-          f"format=yuv420p")
+          f"d={total}:s={W}x{H}:fps={FPS}"
+          + (filtro_gancho(post.get("hook_en", ""), REELS / f".{pid}.txt") if gancho else "")
+          + ",format=yuv420p")
     try:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(jpg),
                         "-vf", vf, "-t", str(DUR), "-r", str(FPS),
@@ -97,6 +126,7 @@ def construir(post: dict) -> str | None:
         return None
     finally:
         jpg.unlink(missing_ok=True)
+        (REELS / f".{pid}.txt").unlink(missing_ok=True)
 
     mb = mp4.stat().st_size / 1e6
     repo, rama = _env("GITHUB_REPO"), _env("GITHUB_BRANCH") or "main"
@@ -112,6 +142,8 @@ def main() -> None:
     ap.add_argument("--month", required=True)
     ap.add_argument("--posts", help="Ids separados por coma; por defecto TODOS los reels.")
     ap.add_argument("--to-sheet", action="store_true")
+    ap.add_argument("--gancho", action="store_true",
+                    help="Escribe el hook_en del post arriba del video (texto en pantalla).")
     a = ap.parse_args()
 
     f = ROOT / "calendar" / f"{a.month}.json"
@@ -128,7 +160,7 @@ def main() -> None:
     print(f"→ {len(posts)} reel(s) desde foto real · ffmpeg · costo $0\n")
     listos = {}
     for p in posts:
-        u = construir(p)
+        u = construir(p, gancho=a.gancho)
         if u:
             listos[p["id"]] = u
 

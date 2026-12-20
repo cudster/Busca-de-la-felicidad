@@ -1,0 +1,66 @@
+name: Preparar reels del mes (Epic.Plane)
+
+# Un botón: Actions → "Preparar reels del mes" → Run workflow → mes (ej. 2026-12).
+# 1) Sube a la Google Sheet los posts de calendar/<mes>.json (sin llamar a la IA).
+# 2) Arma los reels gratis con reel_local.py: foto real de Wikimedia + zoom +
+#    el gancho escrito arriba (--gancho).
+# 3) Guarda los mp4 en assets/reels/ (jsDelivr los sirve desde main).
+# 4) Recién ahí escribe el enlace de cada video en asset_path de la hoja.
+on:
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Mes del calendario (YYYY-MM)"
+        required: true
+        default: "2026-12"
+
+permissions:
+  contents: write
+
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ffmpeg y dependencias
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Subir el calendario a la hoja
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+        run: python generate_content.py --month "${{ inputs.month }}" --to-sheet
+      - name: Armar los reels
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_BRANCH: main
+        run: python reel_local.py --month "${{ inputs.month }}" --gancho
+      - name: Guardar los videos en el repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add assets/reels/${{ inputs.month }}-*.mp4
+          if git diff --cached --quiet; then echo "No hay videos nuevos."; exit 0; fi
+          git commit -m "Reels de ${{ inputs.month }} (reel_local.py --gancho)"
+          git push origin HEAD:main
+      - name: Enlazar los videos en la hoja
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          MONTH: ${{ inputs.month }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, sheets
+          mes, repo = os.environ["MONTH"], os.environ["REPO"]
+          items = []
+          for f in sorted(pathlib.Path("assets/reels").glob(f"{mes}-*.mp4")):
+              url = f"https://cdn.jsdelivr.net/gh/{repo}@main/assets/reels/{f.name}"
+              items.append({"id": f.stem, "asset_path": url, "preview_url": url})
+          n, faltan = sheets.batch_set_media(items)
+          print(f"✓ {n} videos enlazados en la hoja." + (f" Sin fila: {faltan}" if faltan else ""))
+          PY
