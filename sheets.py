@@ -77,6 +77,12 @@ def _credentials():
     return Credentials.from_service_account_file(str(path), scopes=SCOPES)
 
 
+def _ensure_cols(ws, n: int) -> None:
+    """Amplía la pestaña hasta n columnas si tiene menos (no borra nada)."""
+    if ws.col_count < n:
+        ws.add_cols(n - ws.col_count)
+
+
 def get_worksheet(sheet_id: str | None = None):
     """Abre la hoja y devuelve la pestaña 'calendar' (case-insensitive).
     sheet_id opcional para multi-cliente; por defecto usa SHEET_ID del entorno."""
@@ -158,6 +164,10 @@ def write_calendar_to_sheet(posts: list[dict]) -> int:
     _i = HEADERS.index("date")
     values = [HEADERS] + [filas[k] for k in sorted(filas, key=lambda k: (filas[k][_i], k))]
 
+    # Ampliar la grilla ANTES de borrar: si la pestaña tiene menos columnas que
+    # HEADERS (las hojas viejas se crearon con 17), el update fallaría después
+    # del clear() y dejaría la hoja vacía.
+    _ensure_cols(ws, len(HEADERS))
     ws.clear()
     # USER_ENTERED para que =IMAGE() y las casillas TRUE/FALSE se interpreten.
     ws.update(values=values, range_name="A1", value_input_option="USER_ENTERED")
@@ -331,6 +341,7 @@ def ensure_hold_column(sheet_id: str | None = None) -> bool:
         raise RuntimeError(
             f"La columna {col} de la hoja ya tiene otro encabezado ({header[col - 1]!r}); "
             "no agrego 'hold' para no pisarla.")
+    _ensure_cols(ws, col)
     ws.update_cell(1, col, "hold")
     n_rows = max(len(ws.col_values(1)), 2)
     sh.batch_update({"requests": [{"setDataValidation": {

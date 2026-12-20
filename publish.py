@@ -341,12 +341,16 @@ def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
             print(f"   ⚠️  {r.get('id','?')}: sin URL pública en asset_path. "
                   f"Fila saltada; entra el respaldo si no queda nada más.")
             continue
-        if not asset_vivo(asset.split(",")[0]):
+        if not asset_vivo(re.split(r"[\s,]+", asset)[0]):
             print(f"   ⚠️  {r.get('id','?')}: el media ya no existe (404/403). "
                   f"Fila saltada; entra el respaldo si no queda nada más.")
             continue
         due.append(r)
 
+    if not due and only_post:
+        # Con --post se pidió UN post: si no está listo, no se publica un respaldo.
+        print(f"El post {only_post} no está autorizado, vencido y con media. No publico nada.")
+        return
     if not due:
         # PLAN B: antes esto simplemente volvía y la cuenta quedaba muda ese día.
         # Si no hay nada publicable y vencido, sale un post atemporal de respaldo,

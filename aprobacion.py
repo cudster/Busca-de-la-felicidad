@@ -9,8 +9,8 @@ Dos modos, por cliente (clients/<slug>/config.json → "approval"):
 
   - "veto": sale todo lo programado SALVO que lo frenes. Pensado para Epic.Plane,
     que es cuenta propia: si nadie mira la hoja, la cuenta igual publica.
-    Para frenar un post basta con marcar la casilla `hold` o escribir algo en
-    `feedback`. Dos excepciones que SIEMPRE esperan tu approved:
+    Para frenar un post basta con marcar la casilla `hold` (frena incluso un
+    post ya aprobado) o escribir algo en `feedback` (frena los no aprobados). Dos excepciones que SIEMPRE esperan tu approved:
       * los reposts de fotos/videos de terceros (ids que terminan en -R01, -R02…),
         porque publican material de otra persona;
       * los posts atrasados más de VENTANA_VETO_HORAS, para que al activar el modo
@@ -62,8 +62,14 @@ def frenado(row: dict) -> bool:
 
 
 def hora_programada(row: dict) -> dt.datetime | None:
+    """Fecha + hora UTC de la fila. Acepta 'HH:MM', 'H:MM' y 'HH:MM:SS'."""
+    m = re.fullmatch(r"\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*", str(row.get("time_utc", "")))
+    if not m:
+        return None
     try:
-        return dt.datetime.fromisoformat(f"{row['date']}T{row['time_utc']}:00+00:00")
+        d = dt.date.fromisoformat(str(row.get("date", "")).strip())
+        return dt.datetime(d.year, d.month, d.day, int(m.group(1)), int(m.group(2)),
+                           int(m.group(3) or 0), tzinfo=dt.timezone.utc)
     except Exception:
         return None
 
@@ -71,6 +77,9 @@ def hora_programada(row: dict) -> dt.datetime | None:
 def autorizado(row: dict, mode: str, now: dt.datetime) -> bool:
     """¿Esta fila tiene permiso para salir? (no mira si tiene media ni si ya venció)."""
     if _is_true(row.get("published")):
+        return False
+    # En modo veto la casilla hold manda: frena aunque el post esté aprobado.
+    if mode == "veto" and _is_true(row.get("hold")):
         return False
     if _is_true(row.get("approved")):
         return True

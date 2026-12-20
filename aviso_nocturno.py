@@ -32,12 +32,20 @@ HORAS_VENTANA = 30
 DIAS_ALERTA = 2
 
 
-def ultimo_post(ig: str, tok: str) -> dt.datetime | None:
-    data = daily_email.g(ig + "/media", {"fields": "timestamp", "limit": "1"}, tok).get("data", [])
+def ultimo_post(ig: str, tok: str) -> tuple[dt.datetime | None, str | None]:
+    """(fecha del último post, error). Un error de Meta o de red no es lo mismo
+    que 'no publicó': se informa aparte para no dar una alarma falsa."""
+    try:
+        r = daily_email.g(ig + "/media", {"fields": "timestamp", "limit": "1"}, tok)
+    except Exception as e:                       # red caída, timeout, etc.
+        return None, f"{type(e).__name__}"
+    if r.get("_error"):
+        return None, str(r["_error"])[:160]
+    data = r.get("data", [])
     if not data:
-        return None
+        return None, None
     return dt.datetime.strptime(data[0]["timestamp"][:19], "%Y-%m-%dT%H:%M:%S").replace(
-        tzinfo=dt.timezone.utc)
+        tzinfo=dt.timezone.utc), None
 
 
 def _hora_cl(r: dict) -> str:
@@ -46,7 +54,8 @@ def _hora_cl(r: dict) -> str:
 
 
 def armar(rows: list[dict], gid: int, sheet_id: str, mode: str,
-          ultimo: dt.datetime | None, now: dt.datetime) -> tuple[str, str]:
+          ultimo: dt.datetime | None, now: dt.datetime,
+          error_meta: str | None = None) -> tuple[str, str]:
     """Devuelve (asunto, cuerpo_html). Sin red: se puede probar."""
     import sheets
     salen = aprobacion.proximos(rows, mode, now, HORAS_VENTANA)
@@ -58,18 +67,25 @@ def armar(rows: list[dict], gid: int, sheet_id: str, mode: str,
                and (w := aprobacion.hora_programada(r)) and now < w <= fin]
 
     dias = None if ultimo is None else (now - ultimo).total_seconds() / 86400
-    alerta = dias is None or dias >= DIAS_ALERTA
+    alerta = error_meta is None and (dias is None or dias >= DIAS_ALERTA)
 
-    if alerta:
+    if error_meta:
+        asunto = "⚠️ Epic.Plane: no pude revisar Instagram (token o conexión)"
+    elif alerta:
         n = "varios" if dias is None else f"{int(dias)}"
         asunto = f"⚠️ Epic.Plane lleva {n} días sin publicar"
     elif salen:
-        asunto = f"Epic.Plane · mañana sale: {salen[0].get('topic', salen[0].get('id'))}"
+        asunto = f"Epic.Plane · mañana sale: {salen[0].get('topic') or salen[0].get('id')}"
     else:
         asunto = "Epic.Plane · mañana no hay post programado (saldrá un respaldo)"
 
     e = html.escape
     partes = ['<div style="font-family:Arial,sans-serif;max-width:620px">']
+    if error_meta:
+        partes.append(
+            '<p style="background:#fff4d6;padding:12px;border-radius:8px">'
+            '<b>No pude consultar a Instagram cuándo fue el último post.</b> '
+            f'Puede ser el token de Meta vencido o un corte de red ({e(error_meta)}).</p>')
     if alerta:
         partes.append(
             '<p style="background:#fde2e1;padding:12px;border-radius:8px">'
@@ -87,7 +103,7 @@ def armar(rows: list[dict], gid: int, sheet_id: str, mode: str,
             partes.append(
                 '<div style="border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0">'
                 f'<b>{e(_hora_cl(r))}</b> · {e(str(r.get("type", "")))} · {e(str(r.get("id", "")))}<br>'
-                f'<b>{e(str(r.get("topic", "")))}</b><br>'
+                f'<b>{e(str(r.get("topic") or r.get("id", "")))}</b><br>'
                 f'<i>{e(str(r.get("hook_en", "")))}</i><br>'
                 + ('<span style="color:#c0392b">Sin media enlazada: no saldrá hasta que la '
                    'agregues.</span><br>' if sin_media else
@@ -125,8 +141,8 @@ def main() -> None:
     mode = aprobacion.modo("epic-plane")
     now = dt.datetime.now(dt.timezone.utc)
     rows, gid = sheets.read_all_posts(sheet_id)
-    asunto, cuerpo = armar(rows, gid, sheet_id, mode,
-                           ultimo_post(c["IG_USER_ID"], c["META_PAGE_TOKEN"]), now)
+    ultimo, error_meta = ultimo_post(c["IG_USER_ID"], c["META_PAGE_TOKEN"])
+    asunto, cuerpo = armar(rows, gid, sheet_id, mode, ultimo, now, error_meta)
     if args.dry_run:
         print("ASUNTO:", asunto)
         print(cuerpo)

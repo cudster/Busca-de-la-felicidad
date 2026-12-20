@@ -69,3 +69,76 @@ def test_aviso_alerta_si_dos_dias_sin_publicar():
     asunto2, _ = aviso_nocturno.armar(rows, 0, "SHEET", "veto",
                                       NOW - dt.timedelta(hours=10), NOW)
     assert asunto2.startswith("Epic.Plane · mañana sale")
+
+
+def test_hold_frena_aunque_este_aprobado_en_veto():
+    assert not aprobacion.autorizado(fila(approved="TRUE", hold="TRUE"), "veto", NOW)
+    # En explicit la casilla hold no existe para el cliente: manda approved.
+    assert aprobacion.autorizado(fila(approved="TRUE", hold="TRUE"), "explicit", NOW)
+
+
+def test_hora_acepta_segundos_y_hora_de_un_digito():
+    assert aprobacion.hora_programada(fila(time_utc="13:00:00")) == dt.datetime(
+        2026, 12, 20, 13, 0, tzinfo=dt.timezone.utc)
+    assert aprobacion.hora_programada(fila(time_utc="9:05")) == dt.datetime(
+        2026, 12, 20, 9, 5, tzinfo=dt.timezone.utc)
+    assert aprobacion.hora_programada(fila(time_utc="tarde")) is None
+
+
+def test_aviso_no_da_alarma_falsa_si_meta_falla():
+    import aviso_nocturno
+    rows = [dict(fila(id="2026-12-P02", date="2026-12-21", topic=""), _row=5)]
+    asunto, cuerpo = aviso_nocturno.armar(rows, 0, "SHEET", "veto", None, NOW,
+                                          error_meta="Invalid OAuth access token")
+    assert "no pude revisar Instagram" in asunto and "días sin publicar" not in asunto
+    asunto2, cuerpo2 = aviso_nocturno.armar(rows, 0, "SHEET", "veto",
+                                            NOW - dt.timedelta(hours=3), NOW)
+    assert asunto2.endswith("2026-12-P02")
+
+
+def test_ultimo_post_distingue_error_de_red(monkeypatch):
+    import aviso_nocturno, daily_email
+    def boom(*a, **k):
+        raise TimeoutError("lento")
+    monkeypatch.setattr(daily_email, "g", boom)
+    assert aviso_nocturno.ultimo_post("IG", "TOK") == (None, "TimeoutError")
+    monkeypatch.setattr(daily_email, "g", lambda *a, **k: {"_error": "token vencido"})
+    assert aviso_nocturno.ultimo_post("IG", "TOK") == (None, "token vencido")
+
+
+class _HojaFalsa:
+    """Imita una pestaña de gspread con grilla de 17 columnas."""
+    def __init__(self):
+        self.col_count = 17
+        self.log = []
+    def add_cols(self, n):
+        self.col_count += n
+        self.log.append(("add_cols", n))
+    def get_values(self, **k):
+        return [["id"], ["2026-11-P01"]]
+    def clear(self):
+        self.log.append(("clear",))
+    def update(self, values, range_name, value_input_option):
+        if max(len(r) for r in values) > self.col_count:
+            raise RuntimeError("exceeds grid limits")
+        self.log.append(("update", len(values)))
+
+
+def test_calendario_amplia_la_grilla_antes_de_borrar(monkeypatch):
+    import sheets
+    hoja = _HojaFalsa()
+    monkeypatch.setattr(sheets, "get_worksheet", lambda sid=None: (object(), hoja))
+    monkeypatch.setattr(sheets, "_apply_formatting", lambda *a: None)
+    sheets.write_calendar_to_sheet([{"id": "2026-12-P01", "date": "2026-12-22"}])
+    assert hoja.log[0] == ("add_cols", 1)
+    assert hoja.log[1] == ("clear",) and hoja.log[2][0] == "update"
+
+
+def test_post_puntual_no_publica_respaldo(monkeypatch, capsys):
+    import publish, sheets, evergreen
+    monkeypatch.setattr(sheets, "read_all_posts", lambda sid: ([fila(id="2026-12-P05", date="2030-01-01", _row=3)], 0))
+    llamado = []
+    monkeypatch.setattr(evergreen, "publicar", lambda *a, **k: llamado.append(a))
+    publish.cmd_run_sheet({}, True, "P05", "IG", "TOK", "SHEET", "en",
+                          slug="epic-plane", approval_mode="veto")
+    assert llamado == []
