@@ -270,9 +270,9 @@ def asset_vivo(url: str, timeout: int = 25) -> bool:
         req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": ua})
         return 200 <= urllib.request.urlopen(req, timeout=timeout).status < 400
     except urllib.error.HTTPError as e:
-        # Solo 403/404/410 confirman que el archivo no está. Un 405 (el CDN no
+        # Solo 401/403/404/410 confirman que el archivo no está. Un 405 (el CDN no
         # acepta HEAD) o un 5xx pasajero no dicen nada del archivo: se intenta.
-        if e.code in (403, 404, 410):
+        if e.code in (401, 403, 404, 410):
             return False
         print(f"   (no pude verificar el media: HTTP {e.code}; lo intento igual)")
         return True

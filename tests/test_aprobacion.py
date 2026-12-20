@@ -68,7 +68,7 @@ def test_aviso_alerta_si_dos_dias_sin_publicar():
     assert "range=R5" in cuerpo
     asunto2, _ = aviso_nocturno.armar(rows, 0, "SHEET", "veto",
                                       NOW - dt.timedelta(hours=10), NOW)
-    assert asunto2.startswith("Epic.Plane · mañana sale")
+    assert asunto2.startswith("Epic.Plane · próximo post")
 
 
 def test_hold_frena_aunque_este_aprobado_en_veto():
@@ -199,7 +199,14 @@ def test_asset_vivo_solo_descarta_si_el_archivo_no_existe(monkeypatch):
             raise urllib.error.HTTPError(req.full_url, code, "x", {}, io.BytesIO())
         return _open
 
-    for code, vivo in [(403, False), (404, False), (410, False),
+    for code, vivo in [(401, False), (403, False), (404, False), (410, False),
                        (405, True), (500, True), (503, True)]:
         monkeypatch.setattr(urllib.request, "urlopen", responde(code))
         assert publish.asset_vivo("https://cdn.example/x.mp4") is vivo, code
+
+
+def test_aviso_no_promete_mañana():
+    import aviso_nocturno
+    rows = [dict(fila(id="2026-12-P03", date="2026-12-21", time_utc="20:00", topic="Alas"), _row=4)]
+    asunto, _ = aviso_nocturno.armar(rows, 0, "SHEET", "veto", NOW - dt.timedelta(hours=3), NOW)
+    assert "mañana" not in asunto and asunto.endswith("Alas")

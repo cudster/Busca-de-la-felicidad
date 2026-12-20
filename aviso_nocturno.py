@@ -78,16 +78,16 @@ def armar(rows: list[dict], gid: int, sheet_id: str, mode: str,
         asunto = ("⚠️ Epic.Plane aún no ha publicado nada" if dias is None else
                   f"⚠️ Epic.Plane lleva {int(dias)} días sin publicar")
     elif salen:
-        asunto = f"Epic.Plane · mañana sale: {salen[0].get('topic') or salen[0].get('id')}"
+        asunto = f"Epic.Plane · próximo post: {salen[0].get('topic') or salen[0].get('id')}"
     else:
-        asunto = "Epic.Plane · mañana no hay post programado (saldrá un respaldo)"
+        asunto = "Epic.Plane · no hay post programado en las próximas 30 horas (saldrá un respaldo)"
 
     e = html.escape
     partes = ['<div style="font-family:Arial,sans-serif;max-width:620px">']
     if error_hoja:
         partes.append(
             '<p style="background:#fde2e1;padding:12px;border-radius:8px">'
-            '<b>No pude leer la Google Sheet, así que no sé qué sale mañana.</b> '
+            '<b>No pude leer la Google Sheet, así que no sé qué sale ahora.</b> '
             f'Revisa las credenciales de Google ({e(error_hoja)}).</p>')
     if error_meta:
         partes.append(
