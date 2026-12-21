@@ -257,7 +257,7 @@ def commons_file(titulo: str, width: int = 2400) -> str | None:
     req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
     try:
         data = json.load(urllib.request.urlopen(req, timeout=30))
-    except (urllib.error.HTTPError, urllib.error.URLError):
+    except (urllib.error.URLError, TimeoutError, ValueError):  # red, lentitud o JSON roto
         return None
     for p in (data.get("query", {}).get("pages", {}) or {}).values():
         ii = (p.get("imageinfo") or [{}])[0]
@@ -283,7 +283,7 @@ def commons_photo(query: str, width: int = 1600, variante: int = 0) -> dict | No
     req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
     try:
         data = json.load(urllib.request.urlopen(req, timeout=30))
-    except (urllib.error.HTTPError, urllib.error.URLError):
+    except (urllib.error.URLError, TimeoutError, ValueError):  # red, lentitud o JSON roto
         return None
     pages = (data.get("query", {}).get("pages", {}) or {}).values()
     validas = []

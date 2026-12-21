@@ -46,3 +46,21 @@ def test_gancho_una_linea_por_drawtext(tmp_path, monkeypatch):
     archivos = sorted(tmp_path.glob(".x.*.txt"))
     assert f.count("drawtext=") == len(archivos) >= 3
     assert all("\n" not in a.read_text(encoding="utf-8") for a in archivos)
+
+
+def test_encuadre_sin_medidas_usa_recorte_normal(tmp_path):
+    malo = tmp_path / "no_es_imagen.jpg"
+    malo.write_text("x")
+    assert "overlay" not in reel_local.encuadre(malo)
+
+
+def test_commons_lento_o_roto_devuelve_none(monkeypatch):
+    import io, urllib.request
+    def lento(*a, **k):
+        raise TimeoutError("read timed out")
+    monkeypatch.setattr(urllib.request, "urlopen", lento)
+    assert media.commons_file("A.jpg") is None
+    assert media.commons_photo("Boeing 747") is None
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"<html>no json"))
+    assert media.commons_file("A.jpg") is None
+    assert media.commons_photo("Boeing 747") is None

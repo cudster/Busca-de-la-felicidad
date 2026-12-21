@@ -122,9 +122,10 @@ def encuadre(jpg: Path) -> str:
                              "-show_entries", "stream=width,height", "-of", "csv=p=0",
                              str(jpg)], capture_output=True, text=True, check=True).stdout
         w, h = (int(x) for x in wh.strip().split(",")[:2])
+        horizontal = w > 0 and h > 0 and w / h > SRC_W / SRC_H * 1.15
     except Exception:
-        w, h = 1, 1
-    if w / h <= SRC_W / SRC_H * 1.15:
+        horizontal = False   # sin medidas: recorte normal, no el fondo desenfocado
+    if not horizontal:
         return f"scale={SRC_W}:{SRC_H}:force_original_aspect_ratio=increase,crop={SRC_W}:{SRC_H},"
     return (f"split[f][b];"
             f"[b]scale={SRC_W}:{SRC_H}:force_original_aspect_ratio=increase,"
