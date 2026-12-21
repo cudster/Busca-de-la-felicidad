@@ -269,8 +269,13 @@ def asset_vivo(url: str, timeout: int = 25) -> bool:
               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
         req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": ua})
         return 200 <= urllib.request.urlopen(req, timeout=timeout).status < 400
-    except urllib.error.HTTPError:
-        return False
+    except urllib.error.HTTPError as e:
+        # Solo 401/403/404/410 confirman que el archivo no está. Un 405 (el CDN no
+        # acepta HEAD) o un 5xx pasajero no dicen nada del archivo: se intenta.
+        if e.code in (401, 403, 404, 410):
+            return False
+        print(f"   (no pude verificar el media: HTTP {e.code}; lo intento igual)")
+        return True
     except Exception as e:
         # Ante la duda (red caída, HEAD no soportado) se intenta igual, pero
         # se DICE. Un except mudo aquí volvería a esconder el problema.
@@ -294,9 +299,12 @@ def build_caption_row(r: dict, language: str = "en") -> str:
 
 def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
                   ig_id: str | None = None, token: str | None = None,
-                  sheet_id: str | None = None, language: str = "en") -> None:
-    """Publica desde la Google Sheet las filas approved=TRUE, published=FALSE y ya vencidas.
-    Con only_post (ej 'P02' o el id completo) publica solo ese post."""
+                  sheet_id: str | None = None, language: str = "en",
+                  slug: str = "epic-plane", approval_mode: str = "explicit") -> None:
+    """Publica desde la Google Sheet las filas autorizadas, no publicadas y ya vencidas.
+    Autorizada = approved=TRUE (modo explicit) o, en modo veto, no frenada
+    (ver aprobacion.py). Con only_post (ej 'P02' o el id completo) publica solo ese post."""
+    import aprobacion
     import sheets
     ig_id = ig_id or env.get("IG_USER_ID")
     token = token or env.get("META_PAGE_TOKEN")
@@ -304,37 +312,65 @@ def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
         # Sin esto, sheets.py cae al SHEET_ID de Epic.Plane y publicaría los
         # posts de otro cliente en esta cuenta.
         raise RuntimeError("Falta el ID de la hoja de este cliente; no publico nada.")
-    rows = sheets.read_approved_posts(sheet_id)
+    if approval_mode == "veto" and not dry_run:
+        try:
+            if sheets.ensure_hold_column(sheet_id):
+                print("   ✓ Agregué la columna 'hold' (casilla para frenar un post).")
+        except Exception as e:
+            # Sin la casilla para frenar, no se publica nada que no esté aprobado.
+            print(f"   ⚠️  no pude agregar la columna 'hold': {e}. "
+                  "Esta corrida solo publica lo aprobado.")
+            approval_mode = "explicit"
+    rows, _gid = sheets.read_all_posts(sheet_id)
     now = dt.datetime.now(dt.timezone.utc)
+    print(f"Modo de aprobación: {approval_mode}")
     if only_post:
         rows = [r for r in rows if str(r.get("id", "")).endswith(only_post.upper())]
 
     due = []
     for r in rows:
-        try:
-            when = dt.datetime.fromisoformat(f"{r['date']}T{r['time_utc']}:00+00:00")
-        except Exception as e:
+        if aprobacion._is_true(r.get("published")):
+            continue
+        when = aprobacion.hora_programada(r)
+        if when is None:
             # Antes este `continue` era mudo: una fecha ilegible borraba el post
             # del publicador sin dejar rastro (así se perdió octubre completo).
-            print(f"   ⚠️  {r.get('id','?')}: fecha/hora ilegible "
-                  f"({r.get('date')!r} {r.get('time_utc')!r}) → {e}. Fila saltada.")
+            if aprobacion._is_true(r.get("approved")):
+                print(f"   ⚠️  {r.get('id','?')}: fecha/hora ilegible "
+                      f"({r.get('date')!r} {r.get('time_utc')!r}). Fila saltada.")
             continue
-        if when > now:
+        if when > now or not aprobacion.autorizado(r, approval_mode, now):
             continue
         asset = str(r.get("asset_path", "")).strip()
-        if asset.startswith("http") and not asset_vivo(asset.split(",")[0]):
+        if not asset.startswith("http"):
+            # Antes estas filas entraban a `due` y se saltaban recién al publicar:
+            # como `due` no quedaba vacío, el respaldo nunca salía y la cuenta
+            # quedó muda desde el 29/11 con 3 reels de noviembre sin video.
+            print(f"   ⚠️  {r.get('id','?')}: sin URL pública en asset_path. "
+                  f"Fila saltada; entra el respaldo si no queda nada más.")
+            continue
+        if not all(asset_vivo(u) for u in re.split(r"[\s,]+", asset) if u):
             print(f"   ⚠️  {r.get('id','?')}: el media ya no existe (404/403). "
                   f"Fila saltada; entra el respaldo si no queda nada más.")
             continue
         due.append(r)
 
+    if not due and only_post:
+        # Con --post se pidió UN post: si no está listo, no se publica un respaldo.
+        print(f"El post {only_post} no está autorizado, vencido y con media. No publico nada.")
+        return
     if not due:
         # PLAN B: antes esto simplemente volvía y la cuenta quedaba muda ese día.
-        # Si no hay nada aprobado y vencido, sale un post atemporal de respaldo.
-        print("No hay filas aprobadas, no publicadas y ya vencidas en la hoja.")
+        # Si no hay nada publicable y vencido, sale un post atemporal de respaldo,
+        # pero SOLO del pool del propio cliente: nunca un respaldo de Epic.Plane
+        # en la cuenta de otra marca.
+        print("No hay filas publicables y ya vencidas en la hoja.")
         try:
             import evergreen
-            evergreen.publicar("epic-plane", ig_id, token, dry_run=dry_run)
+            if (evergreen.DIR / f"{slug}.json").exists():
+                evergreen.publicar(slug, ig_id, token, dry_run=dry_run)
+            else:
+                print(f"   (sin respaldo configurado para '{slug}'; hoy no sale nada)")
         except Exception as e:                      # el respaldo nunca debe romper la corrida
             print(f"   ⚠️  no pude preparar el respaldo: {e}")
         return
@@ -342,13 +378,9 @@ def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
     print(f"→ {len(due)} post(s) por publicar desde la hoja" + (" (DRY RUN)" if dry_run else "") + ":")
     for r in due:
         asset = str(r.get("asset_path", "")).strip()
-        is_url = asset.startswith("http")
-        print(f"   - {r['id']} [{r['type']}] {r['date']} {r['time_utc']}UTC · "
-              f"asset={'URL pública ✓' if is_url else 'sin URL pública'}")
+        via = "approved" if aprobacion._is_true(r.get("approved")) else "sin freno (veto)"
+        print(f"   - {r['id']} [{r['type']}] {r['date']} {r['time_utc']}UTC · {via}")
         if dry_run:
-            continue
-        if not is_url:
-            print("     ⚠️  asset_path no es una URL pública. Saltado (falta enlazar el asset).")
             continue
         try:
             if r["type"] == "carousel":
@@ -384,7 +416,7 @@ def main() -> None:
     ap.add_argument("--client", default="epic-plane", help="Cliente/slug (clients/<slug>/config.json). Por defecto epic-plane.")
     ap.add_argument("--check", action="store_true", help="Valida credenciales creando un contenedor de prueba (no publica).")
     ap.add_argument("--post-test", action="store_true", help="Publica un post de prueba REAL en la cuenta.")
-    ap.add_argument("--sheet", action="store_true", help="Publica leyendo la Google Sheet (approved=TRUE, no publicado, vencido).")
+    ap.add_argument("--sheet", action="store_true", help="Publica leyendo la Google Sheet (autorizado según el modo del cliente, no publicado, vencido).")
     ap.add_argument("--post", help="Con --sheet: publica solo este post (ej P02).")
     ap.add_argument("--run", action="store_true", help="Publica del calendario JSON los posts aprobados y vencidos.")
     ap.add_argument("--month", help="Mes del calendario (YYYY-MM) para --run.")
@@ -412,7 +444,9 @@ def main() -> None:
         elif args.post_test:
             cmd_post_test(ig_id, token, client["brand"])
         elif args.sheet:
-            cmd_run_sheet(env, args.dry_run, args.post, ig_id, token, sheet_id, client["language"])
+            import aprobacion
+            cmd_run_sheet(env, args.dry_run, args.post, ig_id, token, sheet_id, client["language"],
+                          slug=args.client, approval_mode=aprobacion.modo(args.client))
         elif args.run:
             month = args.month or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m")
             cmd_run(env, month, args.dry_run)

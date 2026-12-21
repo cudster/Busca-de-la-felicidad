@@ -60,6 +60,20 @@ Los posts con `"approved": true` quedan listos para que el Módulo 2 (publicador
 los tome. Por eso el generador **no sobrescribe** un mes ya existente salvo que
 uses `--force`: así no pierdes tus ediciones ni aprobaciones.
 
+### Modo veto (Epic.Plane): publica salvo que lo frenes
+
+Cada cliente define `"approval"` en `clients/<slug>/config.json`:
+
+- `"explicit"` (por defecto, Rossacuore y Tortas Gourmet): sale solo lo que tenga
+  la casilla `approved` marcada en la hoja.
+- `"veto"` (Epic.Plane): sale todo lo programado **salvo que lo frenes**, marcando
+  la casilla `hold` (columna R) o escribiendo algo en `feedback`. Los reposts de
+  terceros (`…-R01`) y los posts atrasados más de 48 h siguen esperando `approved`.
+
+Cada noche `aviso_nocturno.py` (workflow `aviso_nocturno.yml`) manda un correo con
+lo que sale en las próximas ~30 h y un enlace **Frenar** a la casilla `hold` de
+cada post. Si la cuenta lleva 2 días o más sin publicar, el asunto lo avisa.
+
 ### Nota de costo
 
 Usa `claude-sonnet-4-6` (definido en el CLAUDE.md), la opción costo-eficiente

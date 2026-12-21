@@ -33,14 +33,16 @@ SCOPES = [
 HEADERS = [
     "id", "date", "time_utc", "type", "topic", "hook_en", "caption_en",
     "caption_es", "hashtags", "cta", "visual_prompt", "asset_path",
-    "approved", "feedback", "published", "published_at", "preview",
+    "approved", "feedback", "published", "published_at", "preview", "hold",
 ]
 # Columnas humanas/de media que NUNCA pisa el generador en un update.
-HUMAN_COLS = ("asset_path", "approved", "feedback", "published", "published_at", "preview")
+HUMAN_COLS = ("asset_path", "approved", "feedback", "published", "published_at", "preview", "hold")
 
 APPROVED_COL_IDX = HEADERS.index("approved")   # 12 (0-based) -> columna M
 PUBLISHED_COL_IDX = HEADERS.index("published")  # 14 (0-based) -> columna O
 FEEDBACK_COL_IDX = HEADERS.index("feedback")    # 13
+# Casilla "frenar": en modo veto (Epic.Plane) marcarla evita que el post salga.
+HOLD_COL_IDX = HEADERS.index("hold")            # 17 (0-based) -> columna R
 
 
 # ---------------------------------------------------------------------------
@@ -73,6 +75,12 @@ def _credentials():
             "ni credentials.json en la raíz."
         )
     return Credentials.from_service_account_file(str(path), scopes=SCOPES)
+
+
+def _ensure_cols(ws, n: int) -> None:
+    """Amplía la pestaña hasta n columnas si tiene menos (no borra nada)."""
+    if ws.col_count < n:
+        ws.add_cols(n - ws.col_count)
 
 
 def get_worksheet(sheet_id: str | None = None):
@@ -123,6 +131,7 @@ def _post_to_row(post: dict, existing: dict | None) -> list[str]:
             "published": _bool_str(post.get("published")),
             "published_at": post.get("published_at", ""),
             "preview": "",
+            "hold": "FALSE",
         }
     row = {**gen, **human}
     return [str(row.get(h, "")) for h in HEADERS]
@@ -155,6 +164,10 @@ def write_calendar_to_sheet(posts: list[dict]) -> int:
     _i = HEADERS.index("date")
     values = [HEADERS] + [filas[k] for k in sorted(filas, key=lambda k: (filas[k][_i], k))]
 
+    # Ampliar la grilla ANTES de borrar: si la pestaña tiene menos columnas que
+    # HEADERS (las hojas viejas se crearon con 17), el update fallaría después
+    # del clear() y dejaría la hoja vacía.
+    _ensure_cols(ws, len(HEADERS))
     ws.clear()
     # USER_ENTERED para que =IMAGE() y las casillas TRUE/FALSE se interpreten.
     ws.update(values=values, range_name="A1", value_input_option="USER_ENTERED")
@@ -208,6 +221,11 @@ def _apply_formatting(sh, ws, n_rows: int) -> None:
         {"setDataValidation": {
             "range": {"sheetId": gid, "startRowIndex": 1, "endRowIndex": last,
                       "startColumnIndex": PUBLISHED_COL_IDX, "endColumnIndex": PUBLISHED_COL_IDX + 1},
+            "rule": {"condition": {"type": "BOOLEAN"}, "showCustomUi": True}}},
+        # Casilla hold (R): frenar un post en modo veto
+        {"setDataValidation": {
+            "range": {"sheetId": gid, "startRowIndex": 1, "endRowIndex": last,
+                      "startColumnIndex": HOLD_COL_IDX, "endColumnIndex": HOLD_COL_IDX + 1},
             "rule": {"condition": {"type": "BOOLEAN"}, "showCustomUi": True}}},
         # Encabezado congelado
         {"updateSheetProperties": {
@@ -296,6 +314,48 @@ def read_approved_posts(sheet_id: str | None = None) -> list[dict]:
             r["_row"] = i
             out.append(r)
     return out
+
+
+def read_all_posts(sheet_id: str | None = None) -> tuple[list[dict], int]:
+    """Todas las filas, normalizadas, con su número de fila (_row).
+    Devuelve (filas, gid de la pestaña) para armar enlaces directos a una fila."""
+    _, ws = get_worksheet(sheet_id)
+    out = []
+    for i, r in enumerate(ws.get_all_records(), start=2):  # fila 1 = encabezado
+        r["date"] = _normalize_date(r.get("date"))
+        r["time_utc"] = _normalize_time(r.get("time_utc"))
+        r["_row"] = i
+        out.append(r)
+    return out, ws.id
+
+
+def ensure_hold_column(sheet_id: str | None = None) -> bool:
+    """Agrega la columna 'hold' (casilla para frenar) si la hoja aún no la tiene.
+    Devuelve True si la agregó. No toca ninguna otra columna."""
+    sh, ws = get_worksheet(sheet_id)
+    header = ws.row_values(1)
+    if "hold" in header:
+        return False
+    col = HOLD_COL_IDX + 1
+    if len(header) >= col and str(header[col - 1]).strip():
+        raise RuntimeError(
+            f"La columna {col} de la hoja ya tiene otro encabezado ({header[col - 1]!r}); "
+            "no agrego 'hold' para no pisarla.")
+    _ensure_cols(ws, col)
+    ws.update_cell(1, col, "hold")
+    n_rows = max(len(ws.col_values(1)), 2)
+    sh.batch_update({"requests": [{"setDataValidation": {
+        "range": {"sheetId": ws.id, "startRowIndex": 1, "endRowIndex": n_rows + 200,
+                  "startColumnIndex": HOLD_COL_IDX, "endColumnIndex": HOLD_COL_IDX + 1},
+        "rule": {"condition": {"type": "BOOLEAN"}, "showCustomUi": True}}}]})
+    return True
+
+
+def row_link(sheet_id: str, gid: int, row_number: int) -> str:
+    """Enlace que abre la hoja justo en la casilla hold de esa fila."""
+    from gspread.utils import rowcol_to_a1
+    a1 = rowcol_to_a1(row_number, HOLD_COL_IDX + 1)
+    return f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit#gid={gid}&range={a1}"
 
 
 def mark_published(row_number: int, published_at: str, sheet_id: str | None = None) -> None:
