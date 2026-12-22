@@ -297,6 +297,25 @@ def build_caption_row(r: dict, language: str = "en") -> str:
     return "\n\n".join(p for p in parts if p)
 
 
+HORAS_SIN_RESPALDO = 20
+
+
+def publico_hace_poco(ig_id: str | None, token: str | None, now: dt.datetime,
+                      horas: int = HORAS_SIN_RESPALDO) -> bool:
+    """¿La cuenta ya publicó en las últimas `horas`? Si no se puede saber
+    (Meta o red fallan), responde False y el respaldo sigue como antes."""
+    if not ig_id or not token:
+        return False
+    try:
+        import aviso_nocturno
+        ultimo, error = aviso_nocturno.ultimo_post(ig_id, token)
+    except Exception:
+        return False
+    if error or ultimo is None:
+        return False
+    return now - ultimo < dt.timedelta(hours=horas)
+
+
 def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
                   ig_id: str | None = None, token: str | None = None,
                   sheet_id: str | None = None, language: str = "en",
@@ -367,7 +386,11 @@ def cmd_run_sheet(env, dry_run: bool, only_post: str | None = None,
         print("No hay filas publicables y ya vencidas en la hoja.")
         try:
             import evergreen
-            if (evergreen.DIR / f"{slug}.json").exists():
+            if not dry_run and publico_hace_poco(ig_id, token, now):
+                # La publicación corre varias veces al día (GitHub atrasa el
+                # horario): el respaldo es para días sin post, no un segundo post.
+                print(f"   (la cuenta publicó hace menos de {HORAS_SIN_RESPALDO} h; hoy no va respaldo)")
+            elif (evergreen.DIR / f"{slug}.json").exists():
                 evergreen.publicar(slug, ig_id, token, dry_run=dry_run)
             else:
                 print(f"   (sin respaldo configurado para '{slug}'; hoy no sale nada)")

@@ -1,20 +1,51 @@
 name: Publicar en Instagram (desde Google Sheet)
 
-# UNA sola corrida diaria: 12:00 UTC = 09:00 de Chile, que es cuando la cuenta
-# empieza a levantar visualizaciones. Se quitó la corrida de las 22:10 UTC
-# (19:10 de Chile) para que nada salga fuera de esa ventana.
-# También se puede lanzar a mano
-# desde la pestaña Actions.
-# La corrida de la mañana es 12:00 UTC = 09:00 de Chile (UTC-3), a pedido del
-# dueño. Ojo: el cron de GitHub Actions suele atrasarse 5-15 min, nunca adelantarse.
+# Publica a las 12:00 UTC = 09:00 de Chile.
+#
+# El cron de GitHub Actions NO cumple la hora: en diciembre la corrida de las
+# 12:00 partió entre 16:53 y 20:58 UTC, o sea, el post salía en la tarde.
+# Por eso hay varios horarios de arranque ANTES de las 12:00 y la primera
+# corrida que parte espera (paso "Esperar") hasta las 12:00 UTC y recién ahí
+# publica. Las demás corridas del día encuentran el post ya publicado y no
+# hacen nada: el respaldo solo sale si la cuenta no publicó en 20 horas.
+# Los minutos :17 y :47 evitan la hora en punto, que GitHub atrasa más.
+# A mano (Run workflow) publica al tiro, sin esperar.
 # El estado (published) se escribe de vuelta en la Google Sheet, no en el repo.
 on:
   schedule:
-    - cron: "0 12 * * *"
+    - cron: "17 7 * * *"
+    - cron: "17 9 * * *"
+    - cron: "17 11 * * *"
+    - cron: "47 11 * * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:
 
+# Una corrida a la vez: si una espera las 12:00, las otras hacen fila.
+concurrency:
+  group: publicar-instagram
+  cancel-in-progress: false
+
 jobs:
+  # Espera hasta las 12:00 UTC si la corrida partió antes. Tope de 5 h 30 min
+  # para no pasar el límite de 6 h de un job de GitHub.
+  esperar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Esperar hasta las 12:00 UTC
+        if: github.event_name == 'schedule'
+        run: |
+          ahora=$(date -u +%s)
+          meta=$(date -u -d "today 12:00" +%s)
+          falta=$(( meta - ahora ))
+          if [ "$falta" -gt 0 ] && [ "$falta" -le 19800 ]; then
+            echo "Faltan $(( falta / 60 )) min para las 12:00 UTC; espero."
+            sleep "$falta"
+          else
+            echo "Ya son las 12:00 UTC o más; publico ahora."
+          fi
+
   publish:
+    needs: esperar
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +70,7 @@ jobs:
   # audiencia chilena. Si faltan sus Secrets se salta sin fallar, para no dejar
   # el workflow en rojo mientras se termina el acceso de Meta.
   publish-rossacuore:
+    needs: esperar
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
