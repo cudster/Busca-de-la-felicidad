@@ -2,22 +2,18 @@ name: Publicar en Instagram (desde Google Sheet)
 
 # Publica a las 12:00 UTC = 09:00 de Chile.
 #
-# El cron de GitHub Actions NO cumple la hora: en diciembre la corrida de las
-# 12:00 partió entre 16:53 y 20:58 UTC, o sea, el post salía en la tarde.
-# Por eso hay varios horarios de arranque ANTES de las 12:00 y la primera
-# corrida que parte espera (paso "Esperar") hasta las 12:00 UTC y recién ahí
-# publica. Las demás corridas del día encuentran el post ya publicado y no
-# hacen nada: el respaldo solo sale si la cuenta no publicó en 20 horas.
-# Los minutos :17 y :47 evitan la hora en punto, que GitHub atrasa más.
+# El cron de GitHub Actions NO cumple la hora: el 23/12 los 5 horarios de la
+# mañana (07:17 a 13:17 UTC) partieron entre 14:51 y 19:38 UTC, unas 7 horas
+# tarde. Por eso ahora arranca cada hora: entre las 06:30 y las 12:00 UTC la
+# corrida espera (paso "Esperar") hasta las 12:00 y publica; fuera de esa
+# ventana revisa y publica lo que esté vencido. Las demás corridas no
+# encuentran nada pendiente: el respaldo solo sale si la cuenta no publicó en
+# 20 horas. El minuto :17 evita la hora en punto, que GitHub atrasa más.
 # A mano (Run workflow) publica al tiro, sin esperar.
 # El estado (published) se escribe de vuelta en la Google Sheet, no en el repo.
 on:
   schedule:
-    - cron: "17 7 * * *"
-    - cron: "17 9 * * *"
-    - cron: "17 11 * * *"
-    - cron: "47 11 * * *"
-    - cron: "17 13 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 # Una corrida a la vez: si una espera las 12:00, las otras hacen fila.
@@ -40,8 +36,10 @@ jobs:
           if [ "$falta" -gt 0 ] && [ "$falta" -le 19800 ]; then
             echo "Faltan $(( falta / 60 )) min para las 12:00 UTC; espero."
             sleep "$falta"
+          elif [ "$falta" -gt 0 ]; then
+            echo "Faltan más de 5 h 30 min para las 12:00 UTC; reviso sin esperar (no hay nada vencido aún)."
           else
-            echo "Ya son las 12:00 UTC o más; publico ahora."
+            echo "Ya son las 12:00 UTC o más; publico lo vencido."
           fi
 
   publish:
